@@ -13,7 +13,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
       - name: Build Docker image
@@ -23,13 +23,26 @@ jobs:
       - name: Start container and check HTTP
         run: |
           docker run -d --name bus -e PORT=8090 -p 127.0.0.1:8090:8090 -v tickets:/data poputi
-          curl --retry 12 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:8090/health
+          curl --retry 12 --retry-all-errors --retry-delay 1 --max-time 5 -fsS http://127.0.0.1:8090/health
           curl -fsS http://127.0.0.1:8090/ | grep 'Билеты на автобус'
           docker exec bus python -c "import sqlite3,os; db=sqlite3.connect(os.environ['POPUTI_DB']); assert db.execute('SELECT count(*) FROM users').fetchone()==(0,); db.execute('CREATE TABLE volume_probe (id INTEGER)'); db.commit()"
       - name: Recreate container and verify SQLite volume
         run: |
           docker rm -f bus
           docker run -d --name bus -p 127.0.0.1:8017:8017 -v tickets:/data poputi
-          curl --retry 12 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:8017/health
+          curl --retry 12 --retry-all-errors --retry-delay 1 --max-time 5 -fsS http://127.0.0.1:8017/health
           docker exec bus python -c "import sqlite3,os; db=sqlite3.connect(os.environ['POPUTI_DB']); db.execute('SELECT id FROM volume_probe')"
-          docker logs bus
+          {
+            echo '### Docker · Poputi'
+            echo '```'
+            docker image ls poputi
+            docker ps --filter name=bus --format 'Container: {{.Names}} | {{.Image}} | {{.Status}} | {{.Ports}}'
+            docker logs bus 2>&1
+            curl -fsS http://127.0.0.1:8017/health
+            echo
+            echo 'SQLite: volume verified after container replacement'
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Show server log on failure
+        if: failure()
+        run: docker logs bus
