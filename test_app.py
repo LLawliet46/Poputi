@@ -5,6 +5,7 @@ from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing
 from datetime import datetime, timedelta
 from pathlib import Path
+from unittest.mock import patch
 
 from fastapi.testclient import TestClient
 
@@ -38,6 +39,21 @@ class TicketTests(unittest.TestCase):
         self.assertEqual(self.a.get("/api/trips/100").status_code, 404)
         for page in ("index", "catalog", "trip", "order", "contacts"):
             self.assertEqual(self.a.get("/" + page + ".html").text.count("<h1>"), 1)
+
+    def test_https_and_restart(self):
+        data = {"email": "traveler@example.org", "password": secrets.token_hex(12)}
+        with patch.object(main, "SECURE_COOKIE", True):
+            with TestClient(main.app, base_url="https://testserver") as client:
+                self.assertEqual(client.get("/health").json(), {"status": "ok"})
+                self.assertEqual(client.post("/api/register", json=data).status_code, 201)
+                login = client.post("/api/login", json=data)
+                self.assertIn("Secure", login.headers["set-cookie"])
+                self.assertEqual(client.post("/api/tickets", json=self.data).status_code, 201)
+            with TestClient(main.app, base_url="https://testserver") as client:
+                self.assertEqual(client.post("/api/login", json=data).status_code, 200)
+                self.assertEqual(client.get("/api/tickets").json()["tickets"][0]["seat"], 17)
+                client.post("/api/logout")
+                self.assertEqual(client.get("/api/tickets").status_code, 401)
 
     def test_account(self):
         self.assertEqual(self.a.get("/api/tickets").status_code, 401)

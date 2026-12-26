@@ -1,0 +1,10 @@
+*
+!requirements.txt
+!main.py
+!catalog.py
+!serve.py
+!schema.sql
+!static/
+!templates/
+**/*.sqlite3*
+**/.env*

@@ -15,7 +15,9 @@ from pydantic import BaseModel, EmailStr, Field, StrictInt, field_validator
 
 from catalog import ROOT, MSK, initialize, render, schedule
 
-CHECK_MODE = os.getenv("POPUTI_CHECK") == "1"
+ON_RAILWAY = bool(os.getenv("RAILWAY_PROJECT_ID"))
+SECURE_COOKIE = ON_RAILWAY or os.getenv("POPUTI_HTTPS") == "1"
+CHECK_MODE = not SECURE_COOKIE and os.getenv("POPUTI_CHECK") == "1"
 DB_PATH = os.getenv("POPUTI_DB", str(ROOT / ("check.sqlite3" if CHECK_MODE else "poputi.sqlite3")))
 hasher = PasswordHasher()
 
@@ -50,6 +52,12 @@ async def lifespan(app):
 
 app = FastAPI(title="Попути · Автобусные билеты", version="1.0", lifespan=lifespan)
 app.mount("/static", StaticFiles(directory=ROOT / "static"))
+
+
+@app.get("/health", summary="Готовность сервиса")
+def health(db=Depends(database)):
+    db.execute("SELECT id FROM trips LIMIT 1").fetchone()
+    return {"status": "ok"}
 
 
 @app.exception_handler(RequestValidationError)
@@ -134,7 +142,8 @@ def login(data: Credentials, response: Response, db=Depends(database)):
     with db:
         db.execute("DELETE FROM sessions WHERE expires<=?", (now,))
         db.execute("INSERT INTO sessions VALUES (?,?,?)", (token, user["id"], now + 86400))
-    response.set_cookie("sid", token, httponly=True, samesite="lax", max_age=86400)
+    response.set_cookie("sid", token, httponly=True, secure=SECURE_COOKIE,
+                        samesite="lax", max_age=86400)
     return {"email": user["email"]}
 
 
@@ -142,7 +151,7 @@ def login(data: Credentials, response: Response, db=Depends(database)):
 def logout(response: Response, sid: str | None = Cookie(None), db=Depends(database)):
     with db:
         db.execute("DELETE FROM sessions WHERE token=?", (sid,))
-    response.delete_cookie("sid")
+    response.delete_cookie("sid", secure=SECURE_COOKIE, httponly=True)
     return {"ok": True}
 
 

@@ -1,0 +1,35 @@
+name: Docker
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Build and run Poputi
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build Docker image
+        run: docker build -t poputi .
+      - name: Run application tests
+        run: docker run --rm -v "$PWD/test_app.py:/app/test_app.py:ro" poputi python -m unittest -v
+      - name: Start container and check HTTP
+        run: |
+          docker run -d --name bus -e PORT=8090 -p 127.0.0.1:8090:8090 -v tickets:/data poputi
+          curl --retry 12 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:8090/health
+          curl -fsS http://127.0.0.1:8090/ | grep 'Билеты на автобус'
+          docker exec bus python -c "import sqlite3,os; db=sqlite3.connect(os.environ['POPUTI_DB']); assert db.execute('SELECT count(*) FROM users').fetchone()==(0,); db.execute('CREATE TABLE volume_probe (id INTEGER)'); db.commit()"
+      - name: Recreate container and verify SQLite volume
+        run: |
+          docker rm -f bus
+          docker run -d --name bus -p 127.0.0.1:8017:8017 -v tickets:/data poputi
+          curl --retry 12 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:8017/health
+          docker exec bus python -c "import sqlite3,os; db=sqlite3.connect(os.environ['POPUTI_DB']); db.execute('SELECT id FROM volume_probe')"
+          docker logs bus
