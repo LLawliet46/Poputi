@@ -13,10 +13,10 @@
   <title>Владимир — Ярославль · Попути</title>
   <link rel="icon" href="static/logo.svg">
   <link rel="stylesheet" href="static/style.css">
-  
+  <script defer src="static/app.js"></script>
   
 </head>
-<body data-level="1">
+<body data-level="2">
   <header>
     <div class="wrap bar">
       <a class="brand" href="index.html"><img src="static/logo.svg" alt="Автобус в движении" width="46" height="42">Попути</a>
@@ -47,6 +47,11 @@
         <h2>Маршрут № 17</h2>
         <p>Ежедневный прямой рейс. Остановки по пути: Суздаль, Иваново. Время в пути — 4 ч 30 мин.</p>
         <p>В салоне 32 места, есть кондиционер и USB-розетки. В тариф входит одно место багажа до 20 кг.</p>
+        
+        <div class="weather" data-lat="57.63" data-lon="39.89">
+          <strong>Сейчас в пункте прибытия · <a href="https://open-meteo.com/">Open-Meteo</a></strong>
+          <div class="pair"><span role="status">Загружаем погоду…</span><button class="light" type="button">Обновить</button></div>
+        </div>
         
       </div>
     </div>
