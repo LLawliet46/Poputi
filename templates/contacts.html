@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Контакты{% endblock %}
+{% block body %}
+<div class="wrap inner">
+  <h1>Контакты</h1>
+  <div class="columns">
+    <section class="panel flush">
+      <div class="pad">
+        <h2>Попути — ближе к тем, кто ждёт</h2>
+        <address>
+          <p>Москва, Щёлковское шоссе, д. 75</p>
+          <a href="tel:+74950000017">+7 (495) 000-00-17</a>
+          <p>Ежедневно с 08:00 до 22:00 по Москве</p>
+        </address>
+        <span>По вопросам о поездке укажите номер рейса и дату отправления.</span>
+      </div>
+      <img class="scene" src="static/road.svg" alt="Междугородний автобус «Попути»">
+    </section>
+    <form id="contact" class="panel" method="post" novalidate>
+      <h2>Напишите нам</h2>
+      {{ field("Ваше имя","sender","text",70,"Анна") }}
+      {{ field("Электронная почта","email","email",254,"mail@example.com") }}
+      <label>Сообщение<textarea name="message" maxlength="1000" rows="4" placeholder="Например, как найти остановку?" required></textarea><small class="error"></small></label>
+      <button {% if level==1 %}type="button"{% endif %}>Отправить</button>
+      <div role="status" id="result"></div>
+    </form>
+  </div>
+</div>
+{% endblock %}

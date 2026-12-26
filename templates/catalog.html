@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Все рейсы{% endblock %}
+{% block body %}
+<div class="wrap inner">
+  <h1>Все рейсы</h1>
+  <form id="filters" class="panel filters" novalidate>
+    {{ cities_field('start','Откуда') }}
+    {{ cities_field('finish','Куда') }}
+    {{ date_field() }}
+    <label>Сортировка
+      <select name="sort">
+        <option value="">По умолчанию</option><option value="time">По отправлению</option>
+        <option value="price">Сначала дешевле</option><option value="minutes">Быстрее в пути</option>
+      </select>
+    </label>
+    <button class="light" type="reset">Сбросить</button>
+  </form>
+  <section>
+    <div class="pair heading"><h2 aria-live="polite" id="count">Рейсов: {{ trips|length }}</h2><span>Время московское</span></div>
+    <p id="empty" hidden>На эту дату подходящих рейсов нет. Измените направление или дату.</p>
+    {{ cards(trips) }}
+  </section>
+</div>
+{% endblock %}

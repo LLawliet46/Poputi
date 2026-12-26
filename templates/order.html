@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Оформление билета{% endblock %}
+{% block body %}
+<div class="wrap inner">
+  <h1>Оформление билета</h1>
+  <form id="booking" method="post" class="columns" data-trip="{{ t.id }}" novalidate>
+    <section class="panel">
+      <div class="pair"><h2>Выберите место</h2><span id="free" role="status"></span></div>
+      <div class="legend"><span>Свободно</span><span>Выбрано</span><span>Занято</span></div>
+      <div class="cabin">
+        <div class="pair">{{ icon("wheel") }} <span>Передняя дверь</span></div>
+        <div class="seats">
+        {% for n in seats %}
+          <button type="button" data-seat="{{ n }}" aria-label="Место {{ n }}" aria-pressed="false"
+            {% if level==3 or n in [2,3,7,10,16,19,21] %}disabled{% endif %}>{{ n }}</button>
+        {% endfor %}
+        </div>
+      </div>
+      <p class="error" id="seat-error" role="alert"></p>
+    </section>
+    <section class="panel stack">
+      <h2>{{ t.start }} → {{ t.finish }}</h2>
+      <span>{{ t.departure }} — {{ t.end }} · {{ t.duration }}</span>
+      <a href="catalog.html">Изменить рейс</a>
+      {{ date_field() }}
+      {{ field("Имя и фамилия пассажира", "passenger", hint="Анна Петрова") }}
+      <span id="selected">Место не выбрано</span>
+      <div class="pair total">Итого за билет <strong>{{ money(t.price) }}</strong></div>
+      <span>После оформления билет появится в разделе «Мои билеты».</span>
+      <button id="buy" {% if level==3 %}disabled{% else %}type="button"{% endif %}>Оформить билет</button>
+      <div role="status" id="result"></div>
+    </section>
+  </form>
+</div>
+{% endblock %}

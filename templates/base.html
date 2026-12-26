@@ -1,0 +1,99 @@
+{% macro icon(name) -%}
+<svg class="icon" aria-hidden="true" width="21" height="21" viewBox="0 0 24 24">
+{% if name=="user" %}<circle cx="12" cy="7" r="4"/><path d="M4 21a8 7 0 0 1 16 0"/>
+{% elif name=="right" %}<path d="M3 12h18m-7-7 7 7-7 7"/>
+{% elif name=="clock" %}<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>
+{% elif name=="wheel" %}<circle cx="12" cy="12" r="10"/><path d="M2 12h20m-10 0v10"/>
+{% elif name=="swap" %}<path d="M3 8h17l-4-4M21 16H4l4 4"/>
+{% elif name=="search" %}<circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>
+{% endif %}</svg>
+{%- endmacro %}
+{% macro url(target, number=1) -%}
+{{ target }}{% if level < 3 and number != 1 %}-{{ number }}{% endif %}.html{% if level == 3 %}?id={{ number }}{% endif %}
+{%- endmacro %}
+{% macro money(n) -%}{{ "{:,}".format(n).replace(",", " ") }} ₽{%- endmacro %}
+{% macro field(label, name, kind="text", limit=90, hint="") %}
+<label>{{ label }}
+  <input type="{{ kind }}" name="{{ name }}" maxlength="{{ limit }}" placeholder="{{ hint }}" {% if kind=='password' %}autocomplete="current-password"{% endif %} required>
+  <small class="error"></small>
+</label>
+{% endmacro %}
+{% macro cities_field(name, title, initial="") %}
+<label><span>{{ title }}</span>
+  <select name="{{ name }}">
+    <option value="">{{ "Все города" if page=="catalog" else "Выберите город" }}</option>
+    {% for c in cities %}<option{% if initial==c %} selected{% endif %}>{{ c }}</option>{% endfor %}
+  </select><small class="error"></small>
+</label>
+{% endmacro %}
+{% macro date_field() %}
+<label><span>Дата поездки</span>
+  <input name="day" type="date" value="{{ day }}" required><small class="error"></small>
+</label>
+{% endmacro %}
+{% macro cards(list) %}
+<div class="cards">
+  {% for item in list %}
+  <article data-start="{{ item.start }}" data-finish="{{ item.finish }}" data-price="{{ item.price }}"
+           data-time="{{ item.departure }}" data-minutes="{{ item.minutes }}">
+    <a class="card" href="{{ url('trip', item.id) }}">
+      <img src="static/city{{ item.destination }}.webp" alt="Вид города: {{ item.finish }}" {% if loop.index>3 %}loading="lazy"{% endif %}>
+      <div class="card-body">
+        <h3>{{ item.start }} {{ icon("right") }} {{ item.finish }}</h3>
+        <div class="pair">
+          <span class="line">{{ icon("clock") }} {{ item.departure }} · {{ item.duration }}</span>
+          <strong>{{ money(item.price) }}</strong>
+        </div>
+      </div>
+    </a>
+  </article>
+  {% endfor %}
+</div>
+{% endmacro %}
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{% endblock %} · Попути</title>
+  <link rel="icon" href="static/logo.svg">
+  <link rel="stylesheet" href="static/style.css">
+  {% if level>1 %}<script defer src="static/app.js"></script>{% endif %}
+  {% if level==3 %}<script defer src="static/account.js"></script>{% endif %}
+</head>
+<body data-level="{{ level }}">
+  <header>
+    <div class="wrap bar">
+      <a class="brand" href="index.html"><img src="static/logo.svg" alt="Автобус в движении" width="46" height="42">Попути</a>
+      <nav aria-label="Основное меню">
+        {% for key, title in [('index','Главная'),('catalog','Все рейсы'),('trip','О рейсе'),('order','Оформление'),('contacts','Контакты')] %}
+        <a href="{{ key }}.html"{% if page==key %} aria-current="page"{% endif %}>{{ title }}</a>
+        {% endfor %}
+      </nav>
+      {% if level==3 %}<button class="light" id="account">{{ icon("user") }} <span>Войти</span></button>{% endif %}
+    </div>
+  </header>
+  <main>{% block body %}{% endblock %}</main>
+  <footer>
+    <div class="wrap pair"><span>© Попути · Междугородние автобусные рейсы</span>
+    <a href="contacts.html">Связаться с нами {{ icon("right") }}</a></div>
+  </footer>
+  {% if level==3 %}
+  <dialog aria-labelledby="dialog-title">
+    <div class="pair"><h2 id="dialog-title">Вход</h2><button class="light" id="close" aria-label="Закрыть">×</button></div>
+    <form id="auth" method="post" novalidate>
+      {{ field("Электронная почта", "email", "email", 254, "mail@example.com") }}
+      {{ field("Пароль", "password", "password", 128, "От 8 символов") }}
+      <p class="error" role="alert"></p>
+      <button>Войти</button>
+      <button class="light" type="button" id="switch">Зарегистрироваться</button>
+    </form>
+    <div id="profile" hidden>
+      <p id="email"></p><div id="tickets"></div>
+      <button id="logout" class="light">Выйти</button>
+    </div>
+    <p role="status" id="dialog-status"></p>
+  </dialog>
+  {% endif %}
+</body>
+</html>

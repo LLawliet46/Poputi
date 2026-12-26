@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}{{ t.start }} — {{ t.finish }}{% endblock %}
+{% block body %}
+<article class="wrap inner">
+  <a class="back" href="catalog.html">← Все рейсы</a>
+  <h1>{{ t.start }} → {{ t.finish }}</h1>
+  <div class="columns">
+    <div class="panel flush">
+      <img class="cover" src="static/city{{ t.destination }}.webp" alt="Панорама города: {{ t.finish }}">
+      <div class="pad">
+        <h2>Маршрут № {{ t.id }}</h2>
+        <p>Ежедневный прямой рейс. Остановки по пути: {{ t.via }}. Время в пути — {{ t.duration }}.</p>
+        <p>В салоне 32 места, есть кондиционер и USB-розетки. В тариф входит одно место багажа до 20 кг.</p>
+        {% if level>1 %}
+        <div class="weather" data-lat="{{ t.lat }}" data-lon="{{ t.lon }}">
+          <strong>Сейчас в пункте прибытия · <a href="https://open-meteo.com/">Open-Meteo</a></strong>
+          <div class="pair"><span role="status">Загружаем погоду…</span><button class="light" type="button">Обновить</button></div>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+    <form class="panel" id="schedule" action="{{ url('order',t.id) }}" novalidate>
+      <h2>Ваш рейс</h2>
+      {% if level==3 %}<input type="hidden" name="id" value="{{ t.id }}">{% endif %}
+      {{ date_field() }}
+      <div class="stop"><strong>{{ t.departure }} · {{ t.start }}</strong>{{ t.boarding }}</div>
+      <div class="stop"><strong>{{ t.end }} · {{ t.finish }}</strong>{{ t.arrival }}</div>
+      <p>Время московское</p>
+      <div class="pair total">1 пассажир <strong>{{ money(t.price) }}</strong></div>
+      <button>Выбрать место {{ icon("right") }}</button>
+    </form>
+  </div>
+</article>
+{% endblock %}

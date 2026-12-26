@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Билеты на автобус{% endblock %}
+{% block body %}
+<div class="hero">
+  <div class="wrap intro">
+    <div><h1>Билеты на автобус</h1>
+      <p>Выберите направление, дату и удобное место в салоне</p>
+    </div>
+    <img src="static/road.svg" alt="Синий междугородний автобус на фоне холмов и городских башен">
+  </div>
+</div>
+<div class="wrap">
+  <form class="search panel" id="search" action="catalog.html" novalidate>
+    {{ cities_field('start','Откуда','Москва') }}
+    <button type="button" class="swap" aria-label="Поменять города местами">{{ icon("swap") }}</button>
+    {{ cities_field('finish','Куда') }}
+    {{ date_field() }}
+    <button>{{ icon("search") }} Найти билеты</button>
+  </form>
+  <section>
+    <div class="pair heading"><h2>Популярные направления</h2>
+      <a href="catalog.html">Все рейсы {{ icon("right") }}</a>
+    </div>
+    {{ cards(trips[:6]) }}
+  </section>
+</div>
+{% endblock %}
