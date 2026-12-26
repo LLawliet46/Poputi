@@ -1,0 +1,184 @@
+
+
+
+
+
+
+
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Оформление билета · Попути</title>
+  <link rel="icon" href="static/logo.svg">
+  <link rel="stylesheet" href="static/style.css">
+  
+  
+</head>
+<body data-level="1">
+  <header>
+    <div class="wrap bar">
+      <a class="brand" href="index.html"><img src="static/logo.svg" alt="Автобус в движении" width="46" height="42">Попути</a>
+      <nav aria-label="Основное меню">
+        
+        <a href="index.html">Главная</a>
+        
+        <a href="catalog.html">Все рейсы</a>
+        
+        <a href="trip.html">О рейсе</a>
+        
+        <a href="order.html" aria-current="page">Оформление</a>
+        
+        <a href="contacts.html">Контакты</a>
+        
+      </nav>
+      
+    </div>
+  </header>
+  <main>
+<div class="wrap inner">
+  <h1>Оформление билета</h1>
+  <form id="booking" method="post" class="columns" data-trip="14" novalidate>
+    <section class="panel">
+      <div class="pair"><h2>Выберите место</h2><span id="free" role="status"></span></div>
+      <div class="legend"><span>Свободно</span><span>Выбрано</span><span>Занято</span></div>
+      <div class="cabin">
+        <div class="pair"><svg class="icon" aria-hidden="true" width="21" height="21" viewBox="0 0 24 24">
+<circle cx="12" cy="12" r="10"/><path d="M2 12h20m-10 0v10"/>
+</svg> <span>Передняя дверь</span></div>
+        <div class="seats">
+        
+          <button type="button" data-seat="1" aria-label="Место 1" aria-pressed="false"
+            >1</button>
+        
+          <button type="button" data-seat="2" aria-label="Место 2" aria-pressed="false"
+            disabled>2</button>
+        
+          <button type="button" data-seat="3" aria-label="Место 3" aria-pressed="false"
+            disabled>3</button>
+        
+          <button type="button" data-seat="4" aria-label="Место 4" aria-pressed="false"
+            >4</button>
+        
+          <button type="button" data-seat="5" aria-label="Место 5" aria-pressed="false"
+            >5</button>
+        
+          <button type="button" data-seat="6" aria-label="Место 6" aria-pressed="false"
+            >6</button>
+        
+          <button type="button" data-seat="7" aria-label="Место 7" aria-pressed="false"
+            disabled>7</button>
+        
+          <button type="button" data-seat="8" aria-label="Место 8" aria-pressed="false"
+            >8</button>
+        
+          <button type="button" data-seat="9" aria-label="Место 9" aria-pressed="false"
+            >9</button>
+        
+          <button type="button" data-seat="10" aria-label="Место 10" aria-pressed="false"
+            disabled>10</button>
+        
+          <button type="button" data-seat="11" aria-label="Место 11" aria-pressed="false"
+            >11</button>
+        
+          <button type="button" data-seat="12" aria-label="Место 12" aria-pressed="false"
+            >12</button>
+        
+          <button type="button" data-seat="13" aria-label="Место 13" aria-pressed="false"
+            >13</button>
+        
+          <button type="button" data-seat="14" aria-label="Место 14" aria-pressed="false"
+            >14</button>
+        
+          <button type="button" data-seat="15" aria-label="Место 15" aria-pressed="false"
+            >15</button>
+        
+          <button type="button" data-seat="16" aria-label="Место 16" aria-pressed="false"
+            disabled>16</button>
+        
+          <button type="button" data-seat="17" aria-label="Место 17" aria-pressed="false"
+            >17</button>
+        
+          <button type="button" data-seat="18" aria-label="Место 18" aria-pressed="false"
+            >18</button>
+        
+          <button type="button" data-seat="19" aria-label="Место 19" aria-pressed="false"
+            disabled>19</button>
+        
+          <button type="button" data-seat="20" aria-label="Место 20" aria-pressed="false"
+            >20</button>
+        
+          <button type="button" data-seat="21" aria-label="Место 21" aria-pressed="false"
+            disabled>21</button>
+        
+          <button type="button" data-seat="22" aria-label="Место 22" aria-pressed="false"
+            >22</button>
+        
+          <button type="button" data-seat="23" aria-label="Место 23" aria-pressed="false"
+            >23</button>
+        
+          <button type="button" data-seat="24" aria-label="Место 24" aria-pressed="false"
+            >24</button>
+        
+          <button type="button" data-seat="25" aria-label="Место 25" aria-pressed="false"
+            >25</button>
+        
+          <button type="button" data-seat="26" aria-label="Место 26" aria-pressed="false"
+            >26</button>
+        
+          <button type="button" data-seat="27" aria-label="Место 27" aria-pressed="false"
+            >27</button>
+        
+          <button type="button" data-seat="28" aria-label="Место 28" aria-pressed="false"
+            >28</button>
+        
+          <button type="button" data-seat="29" aria-label="Место 29" aria-pressed="false"
+            >29</button>
+        
+          <button type="button" data-seat="30" aria-label="Место 30" aria-pressed="false"
+            >30</button>
+        
+          <button type="button" data-seat="31" aria-label="Место 31" aria-pressed="false"
+            >31</button>
+        
+          <button type="button" data-seat="32" aria-label="Место 32" aria-pressed="false"
+            >32</button>
+        
+        </div>
+      </div>
+      <p class="error" id="seat-error" role="alert"></p>
+    </section>
+    <section class="panel stack">
+      <h2>Санкт-Петербург → Тверь</h2>
+      <span>10:20 — 17:40 · 7 ч 20 мин</span>
+      <a href="catalog.html">Изменить рейс</a>
+      
+<label><span>Дата поездки</span>
+  <input name="day" type="date" value="2026-12-27" required><small class="error"></small>
+</label>
+
+      
+<label>Имя и фамилия пассажира
+  <input type="text" name="passenger" maxlength="90" placeholder="Анна Петрова"  required>
+  <small class="error"></small>
+</label>
+
+      <span id="selected">Место не выбрано</span>
+      <div class="pair total">Итого за билет <strong>1 590 ₽</strong></div>
+      <span>После оформления билет появится в разделе «Мои билеты».</span>
+      <button id="buy" type="button">Оформить билет</button>
+      <div role="status" id="result"></div>
+    </section>
+  </form>
+</div>
+</main>
+  <footer>
+    <div class="wrap pair"><span>© Попути · Междугородние автобусные рейсы</span>
+    <a href="contacts.html">Связаться с нами <svg class="icon" aria-hidden="true" width="21" height="21" viewBox="0 0 24 24">
+<path d="M3 12h18m-7-7 7 7-7 7"/>
+</svg></a></div>
+  </footer>
+  
+</body>
+</html>
